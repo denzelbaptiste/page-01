@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<title>Password</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#edece8}
+body{font:400 16px/1.5 Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+form{position:fixed;left:50%;top:42%;width:min(84vw,400px);transform:translate(-50%,-50%)}
+form[hidden]{display:none}
+label{display:block;font-size:15px}
+div{display:flex;border-bottom:1px solid #96948e}
+div:focus-within{border-color:#ff5a14}
+input{flex:1;min-width:0;height:48px;font:inherit;color:inherit;background:none;border:0;border-radius:0;outline:0;caret-color:#ff5a14;-webkit-appearance:none;appearance:none}
+button{min-width:56px;height:48px;font:inherit;color:inherit;background:none;border:0;text-align:right;cursor:pointer;text-decoration:underline;text-underline-offset:6px}
+button:focus-visible{outline:2px solid #edece8}
+p{min-height:1.5em;margin-top:10px;font-size:15px;color:#96948e}
+@media (max-height:420px){form{top:30%}}
+</style>
+</head>
+<body>
+<form hidden autocomplete="off">
+<label for="w">Password</label>
+<div><input id="w" type="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="s"><button type="submit">Open</button></div>
+<p id="s" role="status"></p>
+</form>
+<noscript>This needs JavaScript.</noscript>
+<script>
+(async()=>{
+const L={"f":"a9bd69ed22d02ee5.bin","s":"WoiTXmdaAh/DTLg5YfDtlg==","i":600000},F=document.querySelector('form'),W=F.querySelector('input'),S=F.querySelector('p'),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+if(!window.isSecureContext||!window.crypto||!crypto.subtle){if(location.protocol==='http:')location.replace('https:'+location.href.slice(5));else{F.hidden=false;S.textContent='This browser is too old.'}return}
+// after one opening the device keeps a key the browser can use but never show, not the password
+const store=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('sheet',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>no(o.error);o.onsuccess=()=>{const d=o.result,t=d.transaction('k',mode),r=f(t.objectStore('k'));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}});
+const derive=async v=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(L.s),iterations:L.i},await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+// every file starts with its own 12 byte nonce
+const get=async f=>{const r=await fetch(f);if(!r.ok)throw new Error('load');return r.arrayBuffer()};
+const undo=(k,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},k,new Uint8Array(b,12));
+let first=null;const load=()=>first||(first=get(L.f).catch(e=>{first=null;throw e}));
+const show=(k,b)=>{window.unlock=async f=>undo(k,await get(f));W.blur();const page=new TextDecoder().decode(b);document.open();document.write(page);document.close()};
+let kept=null;try{kept=await store('readonly',s=>s.get(L.s))}catch(e){}
+if(kept)try{return show(kept,await undo(kept,await load()))}catch(e){}
+F.hidden=false;load().catch(()=>{});if(matchMedia('(pointer:fine)').matches)W.focus();
+W.addEventListener('input',()=>{S.textContent=''});
+F.addEventListener('submit',async e=>{e.preventDefault();if(F.getAttribute('aria-busy')==='true')return;const v=W.value.trim().toLowerCase();if(!v)return W.focus();
+  F.setAttribute('aria-busy','true');S.textContent='Opening';let b=null,k=null,bad='';
+  try{await load()}catch(e){bad='That did not load. Try again.'}
+  if(!bad)try{k=await derive(v);b=await undo(k,await load())}catch(e){bad='Not that one. Try again.'}
+  F.removeAttribute('aria-busy');if(bad){S.textContent=bad;W.focus();return}
+  try{await store('readwrite',s=>{s.clear();return s.put(k,L.s)})}catch(e){}
+  show(k,b)});
+})();
+</script>
+</body>
+</html>
