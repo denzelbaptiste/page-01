@@ -34,7 +34,7 @@ p{min-height:1.5em;margin-top:10px;font-size:15px;color:#96948e}
 <noscript>This needs JavaScript.</noscript>
 <script>
 (async()=>{
-const L={"f":"8de83fec4dc4e897.bin","s":"uQ7VkwgLT0s4mQ2GScVcgA==","i":600000},F=document.querySelector('form'),W=F.querySelector('input'),S=F.querySelector('p'),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const L={"f":"b9e8fa5fbfa95c45.bin","s":"mAqdBTtV9K/GPcI9/bk+kA==","i":600000},F=document.querySelector('form'),W=F.querySelector('input'),S=F.querySelector('p'),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 if(!window.isSecureContext||!window.crypto||!crypto.subtle){if(location.protocol==='http:')location.replace('https:'+location.href.slice(5));else{F.hidden=false;S.textContent='This browser is too old.'}return}
 // after one opening the device keeps a key the browser can use but never show, not the password
 const store=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('sheet',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>no(o.error);o.onsuccess=()=>{const d=o.result,t=d.transaction('k',mode),r=f(t.objectStore('k'));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}});
